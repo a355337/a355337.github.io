@@ -10,6 +10,7 @@
 
 *   **官方網站 / 首頁導覽：** [https://a355337.github.io](https://a355337.github.io)
 *   **遊戲直達連結：** [https://a355337.github.io/count_object.html](https://a355337.github.io/count_object.html)
+*   **小小探險隊：** [https://a355337.github.io/adventure_game.html](https://a355337.github.io/adventure_game.html)
 
 ---
 
@@ -31,6 +32,12 @@
 
 ---
 
+## 🌲 小小探險隊
+
+適合約五歲孩子與照顧者一起玩的合作式森林任務。玩家可自行選擇任務地點，練習數數、故事表達及安全的小動作。遊戲沒有倒數或輸贏；每個任務都能求助、重試或跳過。
+
+---
+
 ## ✨ 核心專案亮點
 
 *   **🗣️ 中英雙語語音導覽：** 遊戲全程皆提供流暢清晰的中/英雙語發音提示。任何時候都可以點擊「🔊 重播聲音」按鈕，讓孩子反覆聆聽，輕鬆進行雙語學習。
@@ -49,6 +56,9 @@
 ```
 ├── index.html          # 魔法數字樂園首頁 (精美介紹、特點說明與引導連結)
 ├── count_object.html   # 魔法數字樂園遊戲本體 (包含 3 大遊戲模式、完整 JavaScript 與語音邏輯)
+├── memory_game.html    # 森林動物派對記憶卡牌遊戲
+├── adventure_game.html # 小小探險隊遊戲
+├── GAME_DEVELOPMENT_PLAN.md # 小小探險隊開發規劃與進度追蹤
 └── README.md           # 專案說明文件 (即本檔案)
 ```
 

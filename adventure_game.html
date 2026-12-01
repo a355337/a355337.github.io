@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="和小小探險隊一起數數、說故事、完成安全的動作任務。">
+    <title>小小探險隊｜森林任務</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(135deg, #fff9e6 0%, #e8f5e9 100%);
+            touch-action: manipulation;
+        }
+
+        button:focus-visible, a:focus-visible {
+            outline: 4px solid #f59e0b;
+            outline-offset: 3px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+    <header class="bg-white/80 px-4 py-4 shadow-sm">
+        <div class="mx-auto flex max-w-4xl items-center justify-between gap-3">
+            <a href="./index.html" class="rounded-xl px-2 py-2 font-bold text-emerald-800">🏠 回遊戲大廳</a>
+            <span class="rounded-full bg-emerald-100 px-3 py-2 text-sm font-bold text-emerald-800">親子合作・沒有輸贏</span>
+        </div>
+    </header>
+
+    <main class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+        <div class="text-center">
+            <p class="text-5xl" aria-hidden="true">🌲 🐻 🐰 🐦</p>
+            <h1 class="mt-3 text-3xl font-black text-emerald-800 md:text-5xl">小小探險隊</h1>
+            <p class="mt-2 text-lg font-bold text-slate-600">一起完成三個森林小任務，幫動物朋友平安集合！</p>
+        </div>
+
+        <section id="intro-screen" class="rounded-3xl border-4 border-amber-200 bg-white p-6 shadow-lg md:p-8">
+            <div class="flex flex-col gap-5 md:flex-row md:items-center">
+                <div class="text-7xl text-center" aria-hidden="true">🌧️➡️🌈</div>
+                <div>
+                    <h2 class="text-2xl font-black text-amber-700">森林朋友需要幫忙！</h2>
+                    <p class="mt-2 leading-relaxed">森林下起雨了。選擇想去的地方，幫小熊數蘋果、陪小兔子想故事，再和小鳥做個舒服的小動作。</p>
+                    <p class="mt-2 font-bold text-emerald-800">可以請大人幫忙、重試或跳過；試著參與就能完成旅程。</p>
+                </div>
+            </div>
+            <button id="start-button" type="button" class="mt-6 min-h-14 w-full rounded-2xl bg-emerald-600 px-6 py-4 text-xl font-black text-white shadow-md hover:bg-emerald-700">
+                🚶 開始探險
+            </button>
+            <p class="mt-3 text-center text-sm text-slate-500">約 10–15 分鐘・沒有倒數・可隨時休息</p>
+        </section>
+
+        <section id="game-screen" class="rounded-3xl border-4 border-emerald-200 bg-white p-5 shadow-lg md:p-8" aria-labelledby="game-title" hidden>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-emerald-100 pb-4">
+                <div>
+                    <h2 id="game-title" class="text-2xl font-black text-emerald-800">選一個想去的地方</h2>
+                    <p class="mt-1 text-slate-600">完成一個小任務，就拿到一片葉子徽章。</p>
+                </div>
+                <button id="restart-button" type="button" class="min-h-12 rounded-xl bg-slate-100 px-4 py-3 font-bold text-slate-700 hover:bg-slate-200">🔄 重新開始</button>
+            </div>
+
+            <div id="map-panel" class="mt-5">
+                <div id="map-list" class="grid gap-4 sm:grid-cols-3" aria-label="森林任務地點"></div>
+                <p id="progress-text" class="mt-5 text-center text-lg font-black text-emerald-800" aria-live="polite"></p>
+            </div>
+
+            <div id="mission-panel" class="mt-5" hidden>
+                <button id="back-to-map" type="button" class="min-h-12 rounded-xl bg-slate-100 px-4 py-3 font-bold text-slate-700 hover:bg-slate-200">← 回地圖</button>
+                <div id="mission-content" class="mt-4 rounded-2xl bg-amber-50 p-5 md:p-7"></div>
+                <div id="feedback" class="mt-4 min-h-12 rounded-xl bg-emerald-50 p-3 font-bold text-emerald-900" aria-live="polite"></div>
+                <button id="continue-mission" type="button" class="mt-3 min-h-12 rounded-xl bg-emerald-600 px-5 py-3 font-black text-white hover:bg-emerald-700" hidden>回地圖拿葉子</button>
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <button id="read-button" type="button" class="min-h-12 rounded-xl border-2 border-sky-300 bg-white px-4 py-3 font-bold text-sky-800 hover:bg-sky-50">🔊 唸出任務</button>
+                    <button id="hint-button" type="button" class="min-h-12 rounded-xl border-2 border-amber-300 bg-white px-4 py-3 font-bold text-amber-800 hover:bg-amber-50">💡 給我提示</button>
+                    <button id="help-button" type="button" class="min-h-12 rounded-xl border-2 border-violet-300 bg-white px-4 py-3 font-bold text-violet-800 hover:bg-violet-50">🙋 請大人幫忙</button>
+                    <button id="skip-button" type="button" class="min-h-12 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 font-bold text-slate-700 hover:bg-slate-50">先跳過這關</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="finish-screen" class="rounded-3xl border-4 border-amber-300 bg-white p-7 text-center shadow-lg md:p-10" aria-labelledby="finish-title" hidden>
+            <p class="text-7xl" aria-hidden="true">🌈🐻🐰🐦</p>
+            <h2 id="finish-title" class="mt-4 text-3xl font-black text-amber-700">森林朋友平安集合了！</h2>
+            <p class="mt-3 text-lg leading-relaxed">三個地方都去過了，謝謝你一路幫忙！你最喜歡哪一個任務？可以跟大人分享。</p>
+            <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <button id="play-again-button" type="button" class="min-h-14 rounded-2xl bg-emerald-600 px-6 py-4 text-lg font-black text-white hover:bg-emerald-700">再玩一次</button>
+                <a href="./index.html" class="inline-flex min-h-14 items-center justify-center rounded-2xl bg-slate-100 px-6 py-4 font-black text-slate-700 hover:bg-slate-200">回遊戲大廳</a>
+            </div>
+        </section>
+
+        <p class="text-center text-sm leading-relaxed text-slate-500">動作任務可以坐著完成、請大人示範或直接略過。請在安全空間活動。</p>
+    </main>
+
+    <script>
+        const missions = [
+            {
+                id: "orchard",
+                title: "🍎 果園數數",
+                prompt: "幫小熊找出 3 顆蘋果。一起數一數吧！",
+                hint: "用手指一顆一顆點，慢慢數到三。"
+            },
+            {
+                id: "story",
+                title: "🌉 故事橋",
+                prompt: "開始下雨了，你覺得小兔子接下來可以怎麼做？選一個想法，也可以自己說。",
+                hint: "想一想：怎麼做可以讓小兔子和朋友待在一起、保持舒服？"
+            },
+            {
+                id: "movement",
+                title: "🐦 動物休息站",
+                prompt: "選一種你舒服的方式，像小鳥伸伸手。也可以坐著做，或請大人示範。",
+                hint: "可以伸伸手、拍兩下手，或只用手指比出小鳥。"
+            }
+        ];
+
+        const locationIcons = {
+            orchard: "🍎",
+            story: "🌉",
+            movement: "🐦"
+        };
+        const completed = new Set();
+        let currentMission = null;
+        let wrongAnswers = 0;
+
+        const introScreen = document.getElementById("intro-screen");
+        const gameScreen = document.getElementById("game-screen");
+        const finishScreen = document.getElementById("finish-screen");
+        const mapPanel = document.getElementById("map-panel");
+        const missionPanel = document.getElementById("mission-panel");
+        const mapList = document.getElementById("map-list");
+        const progressText = document.getElementById("progress-text");
+        const missionContent = document.getElementById("mission-content");
+        const feedback = document.getElementById("feedback");
+
+        function showMap() {
+            currentMission = null;
+            mapPanel.hidden = false;
+            missionPanel.hidden = true;
+            mapList.innerHTML = "";
+
+            missions.forEach((mission) => {
+                const isComplete = completed.has(mission.id);
+                const button = document.createElement("button");
+                button.type = "button";
+                button.disabled = isComplete;
+                button.className = "min-h-32 rounded-2xl border-4 border-emerald-200 bg-emerald-50 p-4 text-center text-lg font-black text-emerald-900 hover:bg-emerald-100 disabled:cursor-default disabled:border-amber-300 disabled:bg-amber-50";
+                button.setAttribute("aria-label", `${mission.title}${isComplete ? "，已完成" : "，開始任務"}`);
+                button.innerHTML = `<span class="block text-4xl" aria-hidden="true">${locationIcons[mission.id]}</span><span class="mt-2 block">${mission.title}</span><span class="mt-1 block text-sm">${isComplete ? "🍃 已完成" : "點我出發"}</span>`;
+                if (!isComplete) {
+                    button.addEventListener("click", () => openMission(mission));
+                }
+                mapList.appendChild(button);
+            });
+
+            progressText.textContent = `已收集 ${completed.size} / ${missions.length} 片葉子徽章`;
+        }
+
+        function openMission(mission) {
+            currentMission = mission;
+            wrongAnswers = 0;
+            mapPanel.hidden = true;
+            missionPanel.hidden = false;
+            feedback.textContent = "";
+            document.getElementById("continue-mission").hidden = true;
+            renderMission(mission);
+        }
+
+        function renderMission(mission) {
+            const heading = `<h3 class="text-2xl font-black text-emerald-900">${mission.title}</h3><p class="mt-3 text-xl font-bold leading-relaxed">${mission.prompt}</p>`;
+            let task = "";
+
+            if (mission.id === "orchard") {
+                task = `
+                    <div class="mt-5 grid grid-cols-3 gap-3">
+                        ${[2, 3, 4].map((count) => `<div class="rounded-xl border-2 border-amber-200 bg-white p-3 text-center" aria-label="${count} 顆蘋果"><span class="text-3xl leading-relaxed">${"🍎".repeat(count)}</span></div>`).join("")}
+                    </div>
+                    <div class="mt-5 flex flex-wrap justify-center gap-3" aria-label="選擇蘋果數量">
+                        ${[2, 3, 4].map((count) => `<button type="button" data-count="${count}" class="min-h-14 min-w-20 rounded-xl border-2 border-emerald-300 bg-white px-5 py-3 text-2xl font-black text-emerald-900 hover:bg-emerald-50">${count}</button>`).join("")}
+                    </div>`;
+            } else if (mission.id === "story") {
+                task = `
+                    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                        <button type="button" data-story="shelter" class="min-h-24 rounded-xl border-2 border-sky-300 bg-white p-4 text-lg font-bold hover:bg-sky-50">🏠 和朋友一起到樹屋躲雨</button>
+                        <button type="button" data-story="raincoat" class="min-h-24 rounded-xl border-2 border-sky-300 bg-white p-4 text-lg font-bold hover:bg-sky-50">🧥 穿上雨衣，牽手慢慢走</button>
+                    </div>`;
+            } else {
+                task = `
+                    <div class="mt-5 grid gap-3 sm:grid-cols-3">
+                        <button type="button" data-move="wings" class="min-h-24 rounded-xl border-2 border-sky-300 bg-white p-4 text-lg font-bold hover:bg-sky-50">🪽 坐著伸伸手</button>
+                        <button type="button" data-move="clap" class="min-h-24 rounded-xl border-2 border-sky-300 bg-white p-4 text-lg font-bold hover:bg-sky-50">👏 輕輕拍兩下手</button>
+                        <button type="button" data-move="point" class="min-h-24 rounded-xl border-2 border-sky-300 bg-white p-4 text-lg font-bold hover:bg-sky-50">🐦 用手指比小鳥</button>
+                    </div>
+                    <p class="mt-4 text-center font-bold text-slate-600">做完後按下方按鈕；也可以換一種方式或跳過。</p>`;
+            }
+
+            missionContent.innerHTML = heading + task;
+
+            if (mission.id === "orchard") {
+                missionContent.querySelectorAll("[data-count]").forEach((button) => {
+                    button.addEventListener("click", () => checkCount(Number(button.dataset.count)));
+                });
+            } else if (mission.id === "story") {
+                missionContent.querySelectorAll("[data-story]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        offerMissionCompletion("好主意！可以跟大人說說你為什麼這樣選。");
+                    });
+                });
+            } else {
+                missionContent.querySelectorAll("[data-move]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        offerMissionCompletion("很棒！做完這個舒服又安全的小動作後，就可以拿葉子。", "我做完了，拿葉子");
+                    });
+                });
+            }
+        }
+
+        function checkCount(answer) {
+            if (answer === 3) {
+                offerMissionCompletion("你找到三顆蘋果了！小熊可以出發囉。");
+                return;
+            }
+
+            wrongAnswers += 1;
+            if (wrongAnswers === 1) {
+                feedback.textContent = "我們一起慢慢數一次：用手指一顆一顆點。也可以請大人幫忙或先跳過。";
+            } else {
+                offerMissionCompletion("這裡有三顆蘋果。一起找到答案了，準備好就可以拿葉子。");
+            }
+        }
+
+        function offerMissionCompletion(message, buttonLabel) {
+            feedback.textContent = message;
+            const continueButton = document.getElementById("continue-mission");
+            continueButton.textContent = buttonLabel || "回地圖拿葉子";
+            continueButton.hidden = false;
+        }
+
+        function completeCurrentMission() {
+            if (!currentMission) {
+                return;
+            }
+
+            completed.add(currentMission.id);
+            if (completed.size === missions.length) {
+                gameScreen.hidden = true;
+                finishScreen.hidden = false;
+                return;
+            }
+
+            showMap();
+        }
+
+        function startGame() {
+            completed.clear();
+            introScreen.hidden = true;
+            finishScreen.hidden = true;
+            gameScreen.hidden = false;
+            showMap();
+        }
+
+        function restartGame() {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            completed.clear();
+            currentMission = null;
+            gameScreen.hidden = true;
+            finishScreen.hidden = true;
+            introScreen.hidden = false;
+        }
+
+        document.getElementById("start-button").addEventListener("click", startGame);
+        document.getElementById("restart-button").addEventListener("click", restartGame);
+        document.getElementById("play-again-button").addEventListener("click", startGame);
+        document.getElementById("continue-mission").addEventListener("click", completeCurrentMission);
+        document.getElementById("back-to-map").addEventListener("click", showMap);
+        document.getElementById("hint-button").addEventListener("click", () => {
+            if (currentMission) {
+                feedback.textContent = currentMission.hint;
+            }
+        });
+        document.getElementById("help-button").addEventListener("click", () => {
+            offerMissionCompletion("好，請大人陪你一起看看。有人幫忙也能完成任務！", "大人幫忙後繼續");
+        });
+        document.getElementById("skip-button").addEventListener("click", () => {
+            offerMissionCompletion("沒關係，我們換個地方看看。你一樣拿到葉子徽章！", "跳過並繼續");
+        });
+        document.getElementById("read-button").addEventListener("click", () => {
+            if (!currentMission) {
+                return;
+            }
+            if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+                feedback.textContent = "這個瀏覽器沒有語音朗讀功能，可以請大人幫忙讀任務。";
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentMission.prompt);
+            utterance.lang = "zh-TW";
+            window.speechSynthesis.speak(utterance);
+        });
+    </script>
+</body>
+</html>
