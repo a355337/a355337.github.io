@@ -104,7 +104,7 @@
             100% { box-shadow: 0 0 25px #00ffff; }
         }
 
-        /* 字卡 6 秒自動關閉進度條（配合 3 次朗讀） */
+        /* 字卡 6 秒自動關閉進度條 */
         @keyframes shrink-width-6s {
             0% { width: 100%; }
             100% { width: 0%; }
@@ -410,7 +410,7 @@
         </button>
     </div>
 
-    <!-- 中英文幼兒學習字卡 Modal (首字顯示、3次朗讀、6秒倒數進度條) -->
+    <!-- 中英文幼兒學習字卡 Modal (首字顯示、慢速發音、6秒倒數進度條) -->
     <div id="word-card-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
         <div class="bg-gradient-to-br from-amber-50 to-orange-100 rounded-3xl p-5 max-w-sm w-full text-center border-8 border-amber-300 shadow-2xl relative transform animate-pop-in cursor-pointer">
             <!-- 關閉按鈕 -->
@@ -427,7 +427,7 @@
             <!-- 英文單字 -->
             <div class="flex items-center justify-center gap-2 mt-1">
                 <span id="word-english" class="text-4xl font-extrabold text-blue-600 tracking-wide">Lion</span>
-                <!-- 喇叭朗讀按鈕 (點擊重播 1 次) -->
+                <!-- 喇叭朗讀按鈕 (點擊重播一組三次) -->
                 <button id="word-speech-btn" class="bg-blue-500 hover:bg-blue-600 active:scale-95 text-white rounded-full p-2.5 shadow-md flex items-center justify-center transition-all">
                     <span class="text-lg">🔊</span>
                 </button>
@@ -436,11 +436,11 @@
             <!-- 中文單字 -->
             <div id="word-chinese" class="text-2xl font-black text-amber-800 mt-1 tracking-wider">獅子</div>
 
-            <!-- 自動關閉 6 秒進度條 (配合 3 次朗讀，間隔 2 秒) -->
+            <!-- 自動關閉 6 秒進度條 -->
             <div class="w-full bg-amber-200 h-2.5 rounded-full mt-4 overflow-hidden border border-amber-300">
                 <div id="word-progress" class="bg-gradient-to-r from-orange-400 to-amber-500 h-full w-full"></div>
             </div>
-            <p class="text-[10px] text-amber-700/60 font-semibold mt-1.5">🔊 將會唸標準發音 3 次唷！點選任意處可略過</p>
+            <p class="text-[10px] text-amber-700/60 font-semibold mt-1.5">🔊 英文慢唸＋繁體中文，共重複三次！點選任意處可略過</p>
         </div>
     </div>
 
@@ -700,6 +700,7 @@
         let wordCardTimer = null;
         let speechTimeoutIds = [];  // 用來清空三次朗讀的排程
         let currentActiveEnglishWord = '';
+        let currentActiveChineseWord = '';
 
         // 考題回顧模式核心變數
         let remainingQuizWords = []; // 目前尚未答對的單字題庫列表
@@ -1074,6 +1075,43 @@
             speechTimeoutIds.push(id3);
         }
 
+        // 配對成功：英文慢速唸一次、繁體中文唸一次，整組重複三次
+        function speakMatchedWordThreeTimes(englishText, chineseText) {
+            cancelAllPronunciation();
+            if (!('speechSynthesis' in window)) return;
+
+            function speakCycle(cycleIndex) {
+                if (cycleIndex >= 3) return;
+
+                const englishUtterance = new SpeechSynthesisUtterance(englishText);
+                englishUtterance.lang = 'en-US';
+                englishUtterance.rate = 0.55;
+                englishUtterance.pitch = 1.1;
+
+                englishUtterance.onend = function() {
+                    const chineseUtterance = new SpeechSynthesisUtterance(chineseText);
+                    chineseUtterance.lang = 'zh-TW';
+                    chineseUtterance.rate = 0.85;
+                    chineseUtterance.pitch = 1.1;
+
+                    chineseUtterance.onend = function() {
+                        if (cycleIndex < 2) {
+                            const id = setTimeout(() => {
+                                speakCycle(cycleIndex + 1);
+                            }, 1500);
+                            speechTimeoutIds.push(id);
+                        }
+                    };
+
+                    window.speechSynthesis.speak(chineseUtterance);
+                };
+
+                window.speechSynthesis.speak(englishUtterance);
+            }
+
+            speakCycle(0);
+        }
+
         // 清空所有朗讀與排程，防止聲音重疊或卡關
         function cancelAllPronunciation() {
             if ('speechSynthesis' in window) {
@@ -1086,8 +1124,8 @@
         // 單次重播喇叭按鈕
         function replaySingleSpeech(event) {
             event.stopPropagation();
-            if (currentActiveEnglishWord) {
-                speakWord(currentActiveEnglishWord);
+            if (currentActiveEnglishWord && currentActiveChineseWord) {
+                speakMatchedWordThreeTimes(currentActiveEnglishWord, currentActiveChineseWord);
             }
         }
 
@@ -1097,6 +1135,7 @@
             
             const wordData = TranslationDb[emoji] || { en: 'Magic Card', zh: '彩虹魔法卡' };
             currentActiveEnglishWord = wordData.en;
+            currentActiveChineseWord = wordData.zh;
 
             // 提取首字母大寫並填入頂部黃金泡泡
             const firstLetter = wordData.en.trim().charAt(0).toUpperCase();
@@ -1109,8 +1148,8 @@
             const modal = document.getElementById('word-card-modal');
             modal.classList.remove('hidden');
 
-            // 朗讀 3 次
-            speakWordThreeTimes(wordData.en);
+            // 配對成功：慢速英文＋繁體中文重複三次
+            speakMatchedWordThreeTimes(wordData.en, wordData.zh);
 
             // 啟動 6 秒進度條動畫
             const progressBar = document.getElementById('word-progress');
@@ -1591,7 +1630,7 @@
                     speechBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         if (currentActiveEnglishWord) {
-                            speakWord(currentActiveEnglishWord);
+                            speakMatchedWordThreeTimes(currentActiveEnglishWord, currentActiveChineseWord);
                         }
                     });
                 }
