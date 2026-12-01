@@ -104,13 +104,13 @@
             100% { box-shadow: 0 0 25px #00ffff; }
         }
 
-        /* 字卡 6 秒自動關閉進度條 */
-        @keyframes shrink-width-6s {
+        /* 字卡 12 秒自動關閉進度條 */
+        @keyframes shrink-width-12s {
             0% { width: 100%; }
             100% { width: 0%; }
         }
-        .animate-progress-shrink-6s {
-            animation: shrink-width-6s 6.2s linear forwards;
+        .animate-progress-shrink-12s {
+            animation: shrink-width-12s 12.2s linear forwards;
         }
     </style>
 </head>
@@ -404,13 +404,21 @@
             <button onclick="checkQuizAnswer(this)" class="quiz-opt-btn h-16 md:h-20 bg-cyan-400 hover:bg-cyan-500 active:scale-95 text-white font-extrabold text-3xl md:text-4xl rounded-2xl shadow-lg border-b-8 border-cyan-600 transition-all duration-100 flex items-center justify-center">C</button>
         </div>
         
-        <!-- 下一題按鈕 (答對後才會浮現，或者自動進入) -->
+        <!-- 下一題與跳過控制 -->
         <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xl rounded-2xl shadow-md border-b-4 border-emerald-700 transition-all hidden">
             挑戰下一個單字 ➡️
         </button>
+        <div class="grid grid-cols-2 gap-3 flex-shrink-0 mt-2">
+            <button onclick="skipQuizQuestion()" class="py-3 bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-extrabold text-lg rounded-2xl shadow-md border-b-4 border-sky-700 transition-all">
+                跳過這題 ⏭️
+            </button>
+            <button onclick="quitToSetup()" class="py-3 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-extrabold text-lg rounded-2xl shadow-md border-b-4 border-rose-700 transition-all">
+                回首頁 🏠
+            </button>
+        </div>
     </div>
 
-    <!-- 中英文幼兒學習字卡 Modal (首字顯示、慢速發音、6秒倒數進度條) -->
+    <!-- 中英文幼兒學習字卡 Modal (首字顯示、慢速發音、12秒倒數進度條) -->
     <div id="word-card-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
         <div class="bg-gradient-to-br from-amber-50 to-orange-100 rounded-3xl p-5 max-w-sm w-full text-center border-8 border-amber-300 shadow-2xl relative transform animate-pop-in cursor-pointer">
             <!-- 關閉按鈕 -->
@@ -436,7 +444,7 @@
             <!-- 中文單字 -->
             <div id="word-chinese" class="text-2xl font-black text-amber-800 mt-1 tracking-wider">獅子</div>
 
-            <!-- 自動關閉 6 秒進度條 -->
+            <!-- 自動關閉 12 秒進度條 -->
             <div class="w-full bg-amber-200 h-2.5 rounded-full mt-4 overflow-hidden border border-amber-300">
                 <div id="word-progress" class="bg-gradient-to-r from-orange-400 to-amber-500 h-full w-full"></div>
             </div>
@@ -1013,7 +1021,7 @@
             }
         }
 
-        // 💡 核心：等待作答時，持續朗讀單字，且單字念完後間隔 1 秒再念下一次
+        // 等待作答時持續朗讀單字，並在每次發音結束後等待較長時間再重唸
         function startQuizContinuousSpeech(englishText) {
             stopQuizContinuousSpeech();
             
@@ -1027,14 +1035,14 @@
                         utterance.rate = 0.75;
                         utterance.pitch = 1.1;
                         
-                        // 當發音「完整結束」後，等待 1 秒再次發音
+                        // 當發音「完整結束」後，等待 3 秒再次發音
                         utterance.onend = function() {
-                            quizSpeechTimeout = setTimeout(speakLoop, 1000);
+                            quizSpeechTimeout = setTimeout(speakLoop, 3000);
                         };
                         
-                        // 異常防護：若被取消或失敗，1 秒後重試
+                        // 異常防護：若被取消或失敗，3 秒後重試
                         utterance.onerror = function() {
-                            quizSpeechTimeout = setTimeout(speakLoop, 1000);
+                            quizSpeechTimeout = setTimeout(speakLoop, 3000);
                         };
                         
                         window.speechSynthesis.speak(utterance);
@@ -1129,7 +1137,7 @@
             }
         }
 
-        // --- 6.1 字卡顯示控制 (6秒進度條自動關閉) ---
+        // --- 6.1 字卡顯示控制 (12秒進度條自動關閉) ---
         function showWordCard(emoji, onDismissCallback) {
             isWordCardActive = true;
             
@@ -1151,23 +1159,23 @@
             // 配對成功：慢速英文＋繁體中文重複三次
             speakMatchedWordThreeTimes(wordData.en, wordData.zh);
 
-            // 啟動 6 秒進度條動畫
+            // 啟動 12 秒進度條動畫
             const progressBar = document.getElementById('word-progress');
-            progressBar.classList.remove('animate-progress-shrink-6s');
+            progressBar.classList.remove('animate-progress-shrink-12s');
             void progressBar.offsetWidth; 
-            progressBar.classList.add('animate-progress-shrink-6s');
+            progressBar.classList.add('animate-progress-shrink-12s');
 
             modal.onDismiss = () => {
-                progressBar.classList.remove('animate-progress-shrink-6s');
+                progressBar.classList.remove('animate-progress-shrink-12s');
                 cancelAllPronunciation();
                 if (onDismissCallback) onDismissCallback();
             };
 
-            // 6.2 秒後自動關閉
+            // 12.2 秒後自動關閉
             clearTimeout(wordCardTimer);
             wordCardTimer = setTimeout(() => {
                 hideWordCard();
-            }, 6200);
+            }, 12200);
         }
 
         function hideWordCard() {
@@ -1397,7 +1405,7 @@
                 if (idx === 2) optButtons[idx].classList.add('border-cyan-600');
             });
 
-            // 💡 核心：載入考題時，立即啟動間隔一秒的持續朗讀發音
+            // 載入考題時，立即啟動間隔較長的持續朗讀發音
             startQuizContinuousSpeech(wordData.en);
         }
 
@@ -1454,8 +1462,30 @@
                 clearTimeout(wordCardTimer);
                 wordCardTimer = setTimeout(() => {
                     loadQuizQuestion();
-                }, 2500);
+                }, 4000);
             }
+        }
+
+        // 不識字或需要暫時略過時，直接移除目前考題並進入下一題
+        function skipQuizQuestion() {
+            stopQuizContinuousSpeech();
+            cancelAllPronunciation();
+            clearTimeout(wordCardTimer);
+
+            if (remainingQuizWords.length > 0) {
+                remainingQuizWords.splice(currentQuizIndex, 1);
+            }
+
+            if (remainingQuizWords.length === 0) {
+                showVictoryModal();
+                return;
+            }
+
+            if (currentQuizIndex >= remainingQuizWords.length) {
+                currentQuizIndex = 0;
+            }
+
+            loadQuizQuestion();
         }
 
         // 手動前往下一題
