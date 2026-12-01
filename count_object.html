@@ -107,9 +107,28 @@
                 <span class="text-4xl">🎈</span>
                 <span class="text-left">
                     <span class="block text-xl font-black" id="btn-mode2-title">2. 數字氣球碰！</span>
-                    <span class="block text-xs opacity-90 font-normal" id="btn-mode2-desc">氣球飛更快，挑戰 1 ~ 10 快速反應！</span>
+                    <span class="block text-xs opacity-90 font-normal" id="btn-mode2-desc">選擇數字範圍與難度，挑戰快速反應！</span>
                 </span>
             </button>
+
+            <div class="w-full grid grid-cols-2 gap-3 bg-white/80 p-4 rounded-2xl shadow-sm text-left">
+                <label class="flex flex-col gap-1 font-bold text-sky-800">
+                    <span id="balloon-range-label">數字範圍</span>
+                    <select id="balloon-range" class="rounded-xl border-2 border-sky-200 bg-white px-3 py-2 text-base text-gray-800">
+                        <option value="9">1 ~ 9</option>
+                        <option value="99" selected>1 ~ 99</option>
+                        <option value="999">1 ~ 999</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1 font-bold text-sky-800">
+                    <span id="balloon-difficulty-label">難度</span>
+                    <select id="balloon-difficulty" class="rounded-xl border-2 border-sky-200 bg-white px-3 py-2 text-base text-gray-800">
+                        <option value="easy">簡單</option>
+                        <option value="medium" selected>中等</option>
+                        <option value="hard">困難</option>
+                    </select>
+                </label>
+            </div>
 
             <button onclick="startGame('compare')" class="w-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-50 hover:to-orange-500 text-white text-2xl font-bold py-5 px-8 rounded-3xl shadow-lg border-b-8 border-orange-600 transform transition active:scale-95 flex items-center justify-center gap-4">
                 <span class="text-4xl">⚖️</span>
@@ -284,7 +303,12 @@
                 btnMode1Title: "1. 水果大混和 (超難🔥)",
                 btnMode1Desc: "多種水果混和，不規則散落點數！",
                 btnMode2Title: "2. 數字氣球碰！",
-                btnMode2Desc: "氣球飛更快，挑戰 1 ~ 10 快速反應！",
+                btnMode2Desc: "選擇數字範圍與難度，挑戰快速反應！",
+                balloonRangeLabel: "數字範圍",
+                balloonDifficultyLabel: "難度",
+                difficultyEasy: "簡單",
+                difficultyMedium: "中等",
+                difficultyHard: "困難",
                 btnMode3Title: "3. 糖果誰最多？",
                 btnMode3Desc: "比一比，哪一邊的東西比較多！",
                 helpCountTip: "💡 點擊「對的水果」會幫你數數",
@@ -339,7 +363,12 @@
                 btnMode1Title: "1. Fruit Mixer (Hard🔥)",
                 btnMode1Desc: "Fruits are scattered mixed up. Count carefully!",
                 btnMode2Title: "2. Number Balloon Pop!",
-                btnMode2Desc: "Balloons fly faster! Practice 1 ~ 10 reaction!",
+                btnMode2Desc: "Choose a number range and difficulty!",
+                balloonRangeLabel: "Number range",
+                balloonDifficultyLabel: "Difficulty",
+                difficultyEasy: "Easy",
+                difficultyMedium: "Medium",
+                difficultyHard: "Hard",
                 btnMode3Title: "3. Who Has More?",
                 btnMode3Desc: "Compare and select the side with more fruits!",
                 helpCountTip: "💡 Tap the 'correct fruits' to count them",
@@ -484,6 +513,11 @@
             document.getElementById('btn-mode1-desc').innerText = t.btnMode1Desc;
             document.getElementById('btn-mode2-title').innerText = t.btnMode2Title;
             document.getElementById('btn-mode2-desc').innerText = t.btnMode2Desc;
+            document.getElementById('balloon-range-label').innerText = t.balloonRangeLabel;
+            document.getElementById('balloon-difficulty-label').innerText = t.balloonDifficultyLabel;
+            document.querySelector('#balloon-difficulty option[value="easy"]').innerText = t.difficultyEasy;
+            document.querySelector('#balloon-difficulty option[value="medium"]').innerText = t.difficultyMedium;
+            document.querySelector('#balloon-difficulty option[value="hard"]').innerText = t.difficultyHard;
             document.getElementById('btn-mode3-title').innerText = t.btnMode3Title;
             document.getElementById('btn-mode3-desc').innerText = t.btnMode3Desc;
             document.getElementById('help-count-tip').innerText = t.helpCountTip;
@@ -1023,9 +1057,14 @@
         }
 
 
-        // --- 遊戲 2: 數字氣球碰！ (1 ~ 10 範圍 + 計時) ---
+        // --- 遊戲 2: 數字氣球碰！ ---
         let targetNumber = 0;
         let balloonTimer = null;
+        const balloonDifficultySettings = {
+            easy: { duration: 9, spawnInterval: 1800, maxOnScreen: 2 },
+            medium: { duration: 6.5, spawnInterval: 1200, maxOnScreen: 4 },
+            hard: { duration: 4.5, spawnInterval: 800, maxOnScreen: 6 }
+        };
         const balloonColors = [
             'from-red-400 to-rose-400 border-rose-500',
             'from-sky-400 to-blue-400 border-blue-500',
@@ -1040,14 +1079,16 @@
             const area = document.getElementById('balloon-area');
             area.innerHTML = '';
 
-            targetNumber = Math.floor(Math.random() * 10) + 1;
+            const numberLimit = Number(document.getElementById('balloon-range').value);
+            const difficulty = balloonDifficultySettings[document.getElementById('balloon-difficulty').value];
+            targetNumber = Math.floor(Math.random() * numberLimit) + 1;
             document.getElementById('target-number-display').innerText = targetNumber;
 
             lastSpokenText = TRANSLATIONS[currentLang].balloonTargetSpeech(targetNumber);
             speakText(lastSpokenText);
 
             createBalloon();
-            balloonTimer = setInterval(createBalloon, 1400); 
+            balloonTimer = setInterval(createBalloon, difficulty.spawnInterval);
 
             levelStartTime = Date.now();
         }
@@ -1059,32 +1100,36 @@
             }
 
             const area = document.getElementById('balloon-area');
+            const numberLimit = Number(document.getElementById('balloon-range').value);
+            const difficulty = balloonDifficultySettings[document.getElementById('balloon-difficulty').value];
+            if (area.querySelectorAll('.balloon').length >= difficulty.maxOnScreen) {
+                return;
+            }
             const balloon = document.createElement('div');
             
             const isTarget = Math.random() < 0.35;
             let balloonNum = targetNumber;
             if (!isTarget) {
-                balloonNum = Math.floor(Math.random() * 10) + 1;
-                if (balloonNum === targetNumber) {
-                    balloonNum = (targetNumber % 10) + 1;
-                }
+                balloonNum = Math.floor(Math.random() * (numberLimit - 1)) + 1;
+                if (balloonNum >= targetNumber) balloonNum += 1;
             }
 
             const colorClass = balloonColors[Math.floor(Math.random() * balloonColors.length)];
             const randomX = Math.random() * 78 + 6; 
-            const randomSize = Math.floor(Math.random() * 25) + 95; 
+            const randomSize = Math.floor(Math.random() * 25) + (numberLimit === 999 ? 110 : 95);
 
             balloon.className = `balloon flex flex-col items-center justify-center rounded-full bg-gradient-to-t ${colorClass} border-4 shadow-lg select-none`;
             balloon.style.left = `${randomX}%`;
             balloon.style.width = `${randomSize}px`;
             balloon.style.height = `${randomSize * 1.22}px`;
+            balloon.style.animationDuration = `${difficulty.duration}s`;
             
             const string = document.createElement('div');
             string.className = "w-1 h-12 bg-gray-400 absolute -bottom-10 left-1/2 transform -translate-x-1/2 rounded-full";
             balloon.appendChild(string);
 
             const text = document.createElement('span');
-            text.className = "text-white text-4xl md:text-5xl font-black drop-shadow-md z-10 select-none pointer-events-none";
+            text.className = `text-white ${numberLimit === 999 ? 'text-3xl md:text-4xl' : 'text-4xl md:text-5xl'} font-black drop-shadow-md z-10 select-none pointer-events-none`;
             text.innerText = balloonNum;
             balloon.appendChild(text);
 
