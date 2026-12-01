@@ -36,6 +36,8 @@
 
 適合約五歲孩子與照顧者一起玩的合作式森林任務。玩家可自行選擇任務地點，練習數數、故事表達及安全的小動作。遊戲沒有倒數或輸贏；每個任務都能求助、重試或跳過。
 
+任務語音使用 Edge TTS 的台灣華語 `zh-TW-HsiaoChenNeural`（語速 -5%）預先產生，並以本地 MP3 播放；遊玩時不會即時傳送文字至語音服務。
+
 ---
 
 ## ✨ 核心專案亮點
@@ -58,6 +60,7 @@
 ├── count_object.html   # 魔法數字樂園遊戲本體 (包含 3 大遊戲模式、完整 JavaScript 與語音邏輯)
 ├── memory_game.html    # 森林動物派對記憶卡牌遊戲
 ├── adventure_game.html # 小小探險隊遊戲
+├── assets/audio/       # 小小探險隊的預先產生語音檔
 ├── GAME_DEVELOPMENT_PLAN.md # 小小探險隊開發規劃與進度追蹤
 └── README.md           # 專案說明文件 (即本檔案)
 ```
@@ -72,9 +75,11 @@
     ```bash
     git clone https://github.com/a355337/a355337.github.io.git
     ```
-2.  **直接開啟：**
-    *   在專案目錄下雙擊 `index.html` 即可在瀏覽器中直接開啟！
-    *   *提示：為了讓 Web Speech API (中英雙語語意合成語音) 發揮最佳效果，建議使用 Chrome、Edge 或 Safari 瀏覽器，並確保在有網路連接的環境下運行。*
+2.  **啟動本機網站：**
+    *   在專案目錄執行 `python -m http.server 8000`。
+    *   在瀏覽器開啟 `http://localhost:8000/`。
+    *   透過 HTTP 開啟可確保瀏覽器能讀取小小探險隊的本地 Edge TTS 音檔；直接以 `file://` 開啟時，部分瀏覽器可能會限制音訊播放。
+    *   *提示：魔法數字樂園的 Web Speech API 語音需使用支援的瀏覽器；網站樣式使用 Tailwind CSS CDN，首次載入需連接網路。*
 
 ---
 

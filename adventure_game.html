@@ -73,7 +73,7 @@
                 <div id="feedback" class="mt-4 min-h-12 rounded-xl bg-emerald-50 p-3 font-bold text-emerald-900" aria-live="polite"></div>
                 <button id="continue-mission" type="button" class="mt-3 min-h-12 rounded-xl bg-emerald-600 px-5 py-3 font-black text-white hover:bg-emerald-700" hidden>回地圖拿葉子</button>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <button id="read-button" type="button" class="min-h-12 rounded-xl border-2 border-sky-300 bg-white px-4 py-3 font-bold text-sky-800 hover:bg-sky-50">🔊 唸出任務</button>
+                    <button id="read-button" type="button" class="min-h-12 rounded-xl border-2 border-sky-300 bg-white px-4 py-3 font-bold text-sky-800 hover:bg-sky-50">🔊 播放任務語音</button>
                     <button id="hint-button" type="button" class="min-h-12 rounded-xl border-2 border-amber-300 bg-white px-4 py-3 font-bold text-amber-800 hover:bg-amber-50">💡 給我提示</button>
                     <button id="help-button" type="button" class="min-h-12 rounded-xl border-2 border-violet-300 bg-white px-4 py-3 font-bold text-violet-800 hover:bg-violet-50">🙋 請大人幫忙</button>
                     <button id="skip-button" type="button" class="min-h-12 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 font-bold text-slate-700 hover:bg-slate-50">先跳過這關</button>
@@ -94,24 +94,29 @@
         <p class="text-center text-sm leading-relaxed text-slate-500">動作任務可以坐著完成、請大人示範或直接略過。請在安全空間活動。</p>
     </main>
 
+    <audio id="mission-audio" preload="none"></audio>
+
     <script>
         const missions = [
             {
                 id: "orchard",
                 title: "🍎 果園數數",
                 prompt: "幫小熊找出 3 顆蘋果。一起數一數吧！",
+                audio: "./assets/audio/orchard.mp3",
                 hint: "用手指一顆一顆點，慢慢數到三。"
             },
             {
                 id: "story",
                 title: "🌉 故事橋",
                 prompt: "開始下雨了，你覺得小兔子接下來可以怎麼做？選一個想法，也可以自己說。",
+                audio: "./assets/audio/story.mp3",
                 hint: "想一想：怎麼做可以讓小兔子和朋友待在一起、保持舒服？"
             },
             {
                 id: "movement",
                 title: "🐦 動物休息站",
                 prompt: "選一種你舒服的方式，像小鳥伸伸手。也可以坐著做，或請大人示範。",
+                audio: "./assets/audio/movement.mp3",
                 hint: "可以伸伸手、拍兩下手，或只用手指比出小鳥。"
             }
         ];
@@ -134,8 +139,15 @@
         const progressText = document.getElementById("progress-text");
         const missionContent = document.getElementById("mission-content");
         const feedback = document.getElementById("feedback");
+        const missionAudio = document.getElementById("mission-audio");
+
+        function stopMissionAudio() {
+            missionAudio.pause();
+            missionAudio.currentTime = 0;
+        }
 
         function showMap() {
+            stopMissionAudio();
             currentMission = null;
             mapPanel.hidden = false;
             missionPanel.hidden = true;
@@ -159,6 +171,7 @@
         }
 
         function openMission(mission) {
+            stopMissionAudio();
             currentMission = mission;
             wrongAnswers = 0;
             mapPanel.hidden = true;
@@ -243,6 +256,7 @@
                 return;
             }
 
+            stopMissionAudio();
             completed.add(currentMission.id);
             if (completed.size === missions.length) {
                 gameScreen.hidden = true;
@@ -262,9 +276,7 @@
         }
 
         function restartGame() {
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-            }
+            stopMissionAudio();
             completed.clear();
             currentMission = null;
             gameScreen.hidden = true;
@@ -292,14 +304,13 @@
             if (!currentMission) {
                 return;
             }
-            if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-                feedback.textContent = "這個瀏覽器沒有語音朗讀功能，可以請大人幫忙讀任務。";
-                return;
-            }
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(currentMission.prompt);
-            utterance.lang = "zh-TW";
-            window.speechSynthesis.speak(utterance);
+            stopMissionAudio();
+            missionAudio.src = currentMission.audio;
+            missionAudio.load();
+            feedback.textContent = "正在播放任務語音。";
+            missionAudio.play().catch(() => {
+                feedback.textContent = "語音無法播放，請大人幫忙讀出畫面上的任務。";
+            });
         });
     </script>
 </body>
