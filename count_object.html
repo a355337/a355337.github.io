@@ -27,7 +27,7 @@
 
         /* 氣球飄起動畫 */
         @keyframes balloonUp {
-            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            0% { transform: translateY(var(--balloon-start-offset, 100vh)) rotate(0deg); opacity: 1; }
             100% { transform: translateY(-120vh) rotate(15deg); opacity: 1; }
         }
 
@@ -1087,13 +1087,13 @@
             lastSpokenText = TRANSLATIONS[currentLang].balloonTargetSpeech(targetNumber);
             speakText(lastSpokenText);
 
-            createBalloon();
+            createBalloon(true);
             balloonTimer = setInterval(createBalloon, difficulty.spawnInterval);
 
             levelStartTime = Date.now();
         }
 
-        function createBalloon() {
+        function createBalloon(forceTarget = false) {
             if (currentGameMode !== 'balloon') {
                 clearInterval(balloonTimer);
                 return;
@@ -1102,12 +1102,18 @@
             const area = document.getElementById('balloon-area');
             const numberLimit = Number(document.getElementById('balloon-range').value);
             const difficulty = balloonDifficultySettings[document.getElementById('balloon-difficulty').value];
-            if (area.querySelectorAll('.balloon').length >= difficulty.maxOnScreen) {
+            const balloons = Array.from(area.querySelectorAll('.balloon'));
+            const hasTargetBalloon = balloons.some(balloon => Number(balloon.dataset.number) === targetNumber);
+            if (balloons.length >= difficulty.maxOnScreen) {
+                if (hasTargetBalloon) return;
+                balloons[0].remove();
+            }
+            if (hasTargetBalloon && forceTarget) {
                 return;
             }
             const balloon = document.createElement('div');
             
-            const isTarget = Math.random() < 0.35;
+            const isTarget = forceTarget || !hasTargetBalloon;
             let balloonNum = targetNumber;
             if (!isTarget) {
                 balloonNum = Math.floor(Math.random() * (numberLimit - 1)) + 1;
@@ -1122,7 +1128,9 @@
             balloon.style.left = `${randomX}%`;
             balloon.style.width = `${randomSize}px`;
             balloon.style.height = `${randomSize * 1.22}px`;
+            balloon.style.setProperty('--balloon-start-offset', `${Math.max(0, area.clientHeight - randomSize * 1.22)}px`);
             balloon.style.animationDuration = `${difficulty.duration}s`;
+            balloon.dataset.number = balloonNum;
             
             const string = document.createElement('div');
             string.className = "w-1 h-12 bg-gray-400 absolute -bottom-10 left-1/2 transform -translate-x-1/2 rounded-full";
